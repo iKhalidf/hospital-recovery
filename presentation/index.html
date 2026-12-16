@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recovering patient records · CECY 382</title>
-<link rel="stylesheet" href="style.css?v=1.2.0">
-<script defer src="slides.js?v=1.2.0"></script>
+<link rel="stylesheet" href="style.css?v=1.3.0">
+<script defer src="slides.js?v=1.3.0"></script>
 </head>
 <body>
 <header>
@@ -85,13 +85,63 @@
 <p>Keep both versions in case the new copy is damaged. Test recovery regularly [5].</p></div>
 <div class="timeline"><div>Nightly copy<b>08:30</b></div><div>Patient reschedules<b>09:30</b></div><div>New backup<b>09:30</b></div></div>
 </section>
-<section data-name="Local experiment">
-<div><small>Local experiment · Python</small><h2>1,000 rows in<br><em>both files.</em></h2>
-<p>10 clinics × 20 bookings a day × 5 days. Only P03 changed time (0.1% of bookings).</p>
-<p>We tested both encrypted copies on one computer. The table shows five sample rows.</p></div>
-<div><table><thead><tr><th>Patient</th><th>First</th><th>Latest</th></tr></thead><tbody>
-<tr><td>P01</td><td>08:00</td><td>08:00</td></tr><tr><td>P02</td><td>08:15</td><td>08:15</td></tr><tr class="focus"><td>P03</td><td>08:30</td><td>09:30</td></tr><tr><td>P04</td><td>08:45</td><td>08:45</td></tr><tr><td>P05</td><td>09:00</td><td>09:00</td></tr>
-</tbody></table></div>
+<section class="records wide" data-name="Local experiment">
+  <div>
+    <small>Local experiment · Python</small>
+    <h2>1,000 rows. <em>One changed time.</em></h2>
+    <p>10 clinics × 20 bookings a day × 5 days. Five sample records from each file are shown below.</p>
+  </div>
+  <div class="record-views">
+    <table class="old-records">
+      <caption>Old</caption>
+      <thead><tr><th scope="col">Patient</th><th scope="col">Time</th></tr></thead>
+      <tbody>
+        <tr><td>P01</td><td>08:00</td></tr>
+        <tr><td>P02</td><td>08:15</td></tr>
+        <tr class="focus"><td>P03</td><td>08:30</td></tr>
+        <tr><td>P04</td><td>08:45</td></tr>
+        <tr><td>P05</td><td>09:00</td></tr>
+      </tbody>
+    </table>
+    <table class="updated-records">
+      <caption>Updated</caption>
+      <thead><tr><th scope="col">Patient</th><th scope="col">Time</th></tr></thead>
+      <tbody>
+        <tr><td>P01</td><td>08:00</td></tr>
+        <tr><td>P02</td><td>08:15</td></tr>
+        <tr class="focus"><td>P03</td><td>09:30</td></tr>
+        <tr><td>P04</td><td>08:45</td></tr>
+        <tr><td>P05</td><td>09:00</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="experiment-setup" data-name="Experimental setup">
+  <div>
+    <small>Python · Local experiment</small>
+    <h2>Experimental <em>setup</em></h2>
+    <p>On one computer, we encrypted two copies of the 1,000-row CSV, then renamed the working file to simulate an outage.</p>
+    <dl>
+      <dt>cryptography</dt><dd>Encrypts and restores backups with AES-256-GCM.</dd>
+      <dt>hashlib</dt><dd>Computes the SHA-256 hash for the file check.</dd>
+      <dt>csv</dt><dd>Counts restored rows and reads P03’s appointment time.</dd>
+    </dl>
+  </div>
+  <div class="python-panel">
+    <a href="https://github.com/iKhalidf/hospital-recovery/blob/main/recovery.py" target="_blank" rel="noopener">recovery.py <span aria-hidden="true">↗</span></a>
+    <pre aria-label="Selected lines from the Python experiment"><code><span class="comment"># Create a cipher with a 256-bit key</span>
+cipher = AESGCM(AESGCM.generate_key(
+    bit_length=256))
+
+<span class="comment"># Encrypt the backup with a fresh nonce</span>
+nonce = os.urandom(12)
+encrypted = cipher.encrypt(
+    nonce, source.read_bytes(), None)
+
+<span class="comment"># Hash the restored file</span>
+digest = hashlib.sha256(
+    output.read_bytes()).hexdigest()</code></pre>
+  </div>
 </section>
 <section data-name="Encryption and hashes">
 <div><small>Two checks</small><h2>Can we open it?<br><em>Is it current?</em></h2>

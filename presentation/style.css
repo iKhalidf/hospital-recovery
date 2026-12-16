@@ -52,6 +52,29 @@ th{color:var(--muted);font-size:.85em}
 .wide{grid-template-columns:1fr;padding:1vh 10vw}
 .wide h2{font-size:2.25em;margin-bottom:.6em}
 .wide p{max-width:none}
+.records{gap:clamp(12px,2.8vh,24px)}
+.records h2{margin-bottom:.18em}
+.records p{margin:.4em 0 0}
+.record-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vw,42px)}
+.record-views table{border-collapse:separate;border-spacing:0;border-radius:0 0 13px 13px;overflow:hidden;box-shadow:0 6px 18px #1539671a}
+.record-views caption{padding:.45em .8em;border-radius:13px 13px 0 0;text-align:left;font-weight:700}
+.record-views th,.record-views td{padding:.48em .8em}
+.old-records caption{background:#e4ecf5;color:#284665}
+.updated-records caption{background:#1456de;color:white}
+.old-records .focus{background:#ecf0f6;color:#284665}
+.active .old-records .focus td{animation-name:highlight-old}
+@keyframes highlight-old{30%{background:#d5e0ee}}
+.python-panel{overflow:hidden;border:1px solid #cedff9;border-radius:16px;background:#102342;box-shadow:0 14px 32px #15396726}
+.python-panel a{display:block;padding:.65em 1.2em;background:#192f54;color:#e2efff;font-size:.8em}
+.python-panel pre{margin:0;padding:.9em 1.2em;overflow:auto}
+.python-panel code{font:clamp(12px,min(1.32vw,2.5vh),22px)/1.44 Consolas,monospace;color:white;letter-spacing:normal}
+.python-panel .comment{color:#a3cfff}
+.experiment-setup dt{font-family:Consolas,monospace;font-size:.98em}
+@media(max-aspect-ratio:1/1){
+  .experiment-setup{gap:0}
+  .experiment-setup dd{margin-bottom:.45em}
+  .python-panel pre{padding:.65em .8em}
+}
 ol{font-size:.87em;padding-left:1.6em}
 li{margin:.55em 0}
 a{color:#124fba;text-decoration-thickness:1px;text-underline-offset:.16em}

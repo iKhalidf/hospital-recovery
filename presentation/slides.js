@@ -156,7 +156,7 @@ function animateIn(node, transform, delay = 0) {
 function animateSlide(slide) {
   if (slide.classList.contains('orbit')) route(routeMode);
   if (reducedMotion.matches) return;
-  const elements = slide.querySelectorAll('h1,h2,div:first-child > p,dl,figure,.ticket,.prints,#result,.network');
+  const elements = slide.querySelectorAll('h1,h2,div:first-child > p,dl,figure,.ticket,.prints,#result,.network,.python-panel');
   elements.forEach((node, i) => {
     const entrance = node.matches('figure,.network,.ticket,.prints,#result')
       ? 'perspective(1000px) translateY(30px) rotateX(10deg) scale(.86)'
@@ -168,5 +168,9 @@ function animateSlide(slide) {
   });
 }
 
-const entrySlides = { '#thank-you': slides.length - 1, '#orbit': 4 };
+const entrySlides = {
+  '#thank-you': slides.length - 1,
+  '#orbit': 4,
+  '#experimental-setup': slides.findIndex(slide => slide.classList.contains('experiment-setup'))
+};
 show(entrySlides[location.hash] ?? 0);
