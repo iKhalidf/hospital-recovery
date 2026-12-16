@@ -4,9 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Recovering patient records · CECY 382</title>
-<link rel="stylesheet" href="style.css?v=1.1.1">
-<script defer src="map.js?v=1.1.1"></script>
-<script defer src="slides.js?v=1.1.1"></script>
+<link rel="stylesheet" href="style.css?v=1.2.0">
+<script defer src="slides.js?v=1.2.0"></script>
 </head>
 <body>
 <header>
@@ -41,12 +40,44 @@
 <dt>Availability</dt><dd>Keep bookings accessible after a failure.</dd></dl></div>
 <figure><img src="assets/lock.png" alt="Encrypted patient file"></figure>
 </section>
-<section data-name="Saudi infrastructure" class="geo">
-<div><small>Proposed cloud setup</small><h2>Two cities.<br><em>One schedule.</em></h2>
-<p>Oracle has cloud regions in Riyadh and Jeddah [3]. In this design, a separate site keeps a copy if the clinic server fails.</p>
-<div class="options" id="routes"><button data-route="0">Back up</button><button data-route="1">Recover</button></div>
-<p id="routeText" aria-live="polite"></p></div>
-<div><svg id="map" viewBox="0 0 650 530" role="img" aria-label="Saudi Arabia with an illustrative backup route from Riyadh to Jeddah"></svg></div>
+<section data-name="Saudi infrastructure" class="orbit">
+  <div class="orbit-title">
+    <h2>Two cities. <em>One schedule.</em></h2>
+    <div class="provider"><img src="assets/oracle.svg" alt="Oracle"><span>Saudi cloud regions [3]</span></div>
+  </div>
+  <div class="network">
+    <img class="terrain" src="assets/saudi-terrain.png" alt="Illustrated view of Saudi Arabia from above the Arabian Peninsula">
+    <svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="signal">
+          <stop stop-color="#0033c1"/>
+          <stop offset=".5" stop-color="#008afa"/>
+          <stop offset="1" stop-color="#0033c1"/>
+        </linearGradient>
+        <path id="backup" d="M528 220 Q380 38 253 300"/>
+        <path id="recovery" d="M253 300 Q380 38 528 220"/>
+        <g id="pin">
+          <ellipse class="beacon" rx="26" ry="11" fill="#00dcff55" stroke="#0cf"/>
+          <ellipse rx="18" ry="8" fill="#1260e9" stroke="white" stroke-width="2"/>
+          <circle r="5" fill="white"/>
+        </g>
+      </defs>
+      <path d="M253 300 L528 220" stroke="#235699" stroke-dasharray="2 4" opacity=".5"/>
+      <g fill="none">
+        <use href="#backup" stroke="white" stroke-width="6"/>
+        <use id="beam" href="#backup" stroke="url(#signal)" stroke-width="3"/>
+      </g>
+      <use href="#pin" x="253" y="300"/>
+      <use href="#pin" x="528" y="220"/>
+      <g id="packets"></g>
+    </svg>
+    <div class="site west"><strong>Jeddah</strong><span>Backup site</span></div>
+    <div class="site east"><strong>Riyadh</strong><span>Hospital</span></div>
+  </div>
+  <div class="route-panel">
+    <div class="options" id="routes"><button data-route="0">Back up</button><button data-route="1">Recover</button></div>
+    <p id="routeText" aria-live="polite"></p>
+  </div>
 </section>
 <section data-name="Backup policy">
 <div><small>Backup timing</small><h2>What if we save<br><em>only at night?</em></h2>

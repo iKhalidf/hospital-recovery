@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="paper/main.pdf">Paper</a> ·
-  <a href="https://ikhalidf.github.io/hospital-recovery/presentation/?v=1.1.1">Slides</a> ·
+  <a href="https://ikhalidf.github.io/hospital-recovery/presentation/?v=1.2.0">Slides</a> ·
   <a href="recovery.py">Experiment</a> ·
   <a href="data/">Data</a> ·
   <a href="results/recovery.csv">Results</a> ·
@@ -55,6 +55,6 @@ pdflatex main.tex
 
 Open [presentation/index.html](presentation/index.html) locally or download the standalone HTML from [the release](https://github.com/iKhalidf/hospital-recovery/releases/latest). Use the arrow keys to navigate and F for fullscreen. The interactive tests replay the recorded outcomes.
 
-The map uses [Natural Earth](https://www.naturalearthdata.com/) public-domain country boundaries. The animated path illustrates the proposed transfer between cities.
+Slide 5 illustrates the proposed transfer between Oracle cloud regions. The [Oracle wordmark](https://commons.wikimedia.org/wiki/File:Oracle_logo.svg) identifies the cloud provider.
 
 </details>

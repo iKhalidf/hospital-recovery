@@ -23,6 +23,7 @@ function show(index) {
   const closing = current === slides.length - 1;
   $('#forward').hidden = closing;
   $('#again').hidden = !closing;
+  animateSlide(slides[current]);
   window.scrollTo(0, 0);
 }
 $('#prev').onclick = () => show(current - 1);
@@ -45,6 +46,8 @@ document.addEventListener('keydown', event => {
 });
 
 function changeTime(later) {
+  animateIn($('#time'), 'perspective(400px) rotateX(-75deg)');
+  animateIn($('#update'), 'translateY(12px)', 120);
   $('#time').textContent = later ? '09:30' : '08:30';
   $('#change').textContent = later ? 'Reset appointment' : 'Move one hour later →';
   $('#update').textContent = later ? 'New backup saved. The server goes offline.' : 'The first backup is ready.';
@@ -62,6 +65,8 @@ const outcomes = [
 ];
 function test(choice) {
   select('#tests', choice);
+  animateIn($('#result'), 'perspective(800px) rotateY(-15deg) scale(.88)');
+  animateIn($('#result strong'), 'translateY(10px)', 120);
   const [title, detail] = outcomes[choice] || ['Ready to restore', 'Pick any of the four tests.'];
   $('#result strong').textContent = title;
   $('#result p').textContent = detail;
@@ -69,37 +74,50 @@ function test(choice) {
 }
 [...$('#tests').children].forEach((button, i) => button.onclick = () => test(i));
 
-// Equirectangular projection with a standard parallel at 24 degrees north.
-function project([lon, lat]) {
-  return [325 + (lon - 45.2) * 28 * Math.cos(24 * Math.PI / 180), 260 + (24.35 - lat) * 28];
-}
-const outline = boundary.map(project).join(' ');
-const riyadh = project([46.6753,24.7136]);
-const jeddah = project([39.1925,21.4858]);
-function marker([x,y], name, icon) {
-  return '<g transform="translate(' + x + ' ' + y + ')">' +
-    '<ellipse rx="32" ry="12" fill="#1278ff" opacity=".25"/>' +
-    '<image href="assets/' + icon + '.png" width="95" height="95" x="-47" y="-99"/>' +
-    '<circle r="8" fill="#0653eb" stroke="white" stroke-width="4"/>' +
-    '<text y="38" text-anchor="middle" fill="#092c62" font-size="24" font-weight="700" stroke="white" paint-order="stroke" stroke-width="5">' + name + '</text></g>';
-}
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const network = $('.network');
+let routeMode = 0;
 function route(mode) {
+  routeMode = mode;
   select('#routes', mode);
-  $('#routeText').textContent = mode ? 'Jeddah restores the file on a second VM. The Riyadh clinic checks the schedule.' :
-    'Riyadh sends an encrypted copy to Jeddah after the booking changes.';
-  const start = mode ? jeddah : riyadh;
-  const end = mode ? riyadh : jeddah;
-  const path = 'M' + start + ' Q270 140 ' + end;
-  const motion = matchMedia('(prefers-reduced-motion: reduce)').matches ?
-    '<circle cx="275" cy="218" r="7" fill="#115bea"/>' :
-    '<circle r="9" fill="#00ddff" stroke="#074ee0" stroke-width="4"><animateMotion dur="2.5s" repeatCount="indefinite" path="' + path + '"/></circle>';
-  $('#map').innerHTML = '<defs><linearGradient id="land" x2="0.5" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9ccaff"/></linearGradient></defs>' +
-    '<polygon points="' + outline + '" fill="#4c96ec" transform="translate(0 9)"/>' +
-    '<polygon points="' + outline + '" fill="url(#land)" stroke="#79b4ff" stroke-width="2"/>' +
-    '<path d="' + path + '" stroke="white" stroke-width="9" fill="none"/>' +
-    '<path d="' + path + '" stroke="#1559e7" stroke-width="4" stroke-dasharray="8 5" fill="none"/>' +
-    marker(riyadh, 'Riyadh', 'hero') + marker(jeddah, 'Jeddah', 'server') + motion;
+  network.classList.toggle('returning', mode === 1);
+  $('#routeText').textContent = mode
+    ? 'Jeddah restores the schedule on a second VM. Staff in Riyadh check the latest booking.'
+    : 'Riyadh sends an encrypted backup to Jeddah after each booking change.';
+  const path = mode ? '#recovery' : '#backup';
+  $('#beam').setAttribute('href', path);
+  const packets = $('#packets');
+  packets.replaceChildren();
+  if (reducedMotion.matches) {
+    const track = $(path);
+    const middle = track.getTotalLength() / 2;
+    const point = track.getPointAtLength(middle);
+    const next = track.getPointAtLength(middle + 1);
+    const angle = Math.atan2(next.y - point.y, next.x - point.x) * 180 / Math.PI;
+    packets.innerHTML = '<path d="M-12 -9L12 0 -12 9Z" fill="#0938ba" transform="translate(' +
+      point.x + ' ' + point.y + ') rotate(' + angle + ')"/>';
+    return;
+  }
+  // Each dot follows the same flight path a fraction of a second later.
+  for (let i = 6; i >= 0; i--) {
+    const packet = document.createElementNS('http://www.w3.org/2000/svg','g');
+    packet.innerHTML = i
+      ? '<circle fill="#078afd" r="' + (7-i*.75) + '" opacity="' + (1-i/7) + '"/>'
+      : '<circle r="17" fill="#1256db" stroke="white" stroke-width="3"/>' +
+        '<path d="M-4 0v-4a4 4 0 0 1 8 0v4" fill="none" stroke="white" stroke-width="2"/>' +
+        '<rect x="-7" y="-1" width="14" height="10" rx="2" fill="white"/>';
+    const motion = document.createElementNS(packet.namespaceURI,'animateMotion');
+    motion.setAttribute('path', $(path).getAttribute('d'));
+    motion.setAttribute('dur','2.7s');
+    motion.setAttribute('repeatCount','indefinite');
+    motion.setAttribute('begin', (i * .045) + 's');
+    packet.append(motion);
+    packets.append(packet);
+  }
+  network.querySelector('svg').setCurrentTime(.6);
 }
+reducedMotion.addEventListener('change', () => route(routeMode));
+
 [...$('#routes').children].forEach((button,i) => button.onclick = () => route(i));
 $('#again').onclick = () => {
   changeTime(false);
@@ -115,8 +133,7 @@ const sources = [
   ['Saudi Personal Data Protection Law · Article 23, health data', 'https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/PDPL/'],
   ['National Cybersecurity Authority · Essential Cybersecurity Controls, 2024, p. 24', 'https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/'],
   ['NIST SP 800-38D · Authenticated encryption with GCM', 'https://doi.org/10.6028/NIST.SP.800-38D'],
-  ['NIST FIPS 180-4 · Secure Hash Standard', 'https://doi.org/10.6028/NIST.FIPS.180-4'],
-  ['Natural Earth · Country boundaries, 1:50 million', 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/']
+  ['NIST FIPS 180-4 · Secure Hash Standard', 'https://doi.org/10.6028/NIST.FIPS.180-4']
 ];
 for (const [label,url] of sources) {
   const li = document.createElement('li');
@@ -128,5 +145,28 @@ for (const [label,url] of sources) {
   li.append(link);
   $('#sources').append(li);
 }
-route(0);
-show(location.hash === '#thank-you' ? slides.length - 1 : 0);
+function animateIn(node, transform, delay = 0) {
+  if (reducedMotion.matches) return;
+  node.getAnimations().filter(animation => animation.id === 'arrival').forEach(animation => animation.cancel());
+  node.animate([{ opacity: 0, transform }, { opacity: 1, transform: 'none' }], {
+    id: 'arrival', duration: 650, delay, easing: 'cubic-bezier(.18,.82,.21,1)', fill: 'backwards'
+  });
+}
+
+function animateSlide(slide) {
+  if (slide.classList.contains('orbit')) route(routeMode);
+  if (reducedMotion.matches) return;
+  const elements = slide.querySelectorAll('h1,h2,div:first-child > p,dl,figure,.ticket,.prints,#result,.network');
+  elements.forEach((node, i) => {
+    const entrance = node.matches('figure,.network,.ticket,.prints,#result')
+      ? 'perspective(1000px) translateY(30px) rotateX(10deg) scale(.86)'
+      : 'translateY(22px)';
+    animateIn(node, entrance, i * 85);
+  });
+  slide.querySelectorAll('tbody tr,.timeline div,dt,dd,#sources li,code').forEach((node, i) => {
+    animateIn(node, 'translateX(-20px)', 140 + i * 100);
+  });
+}
+
+const entrySlides = { '#thank-you': slides.length - 1, '#orbit': 4 };
+show(entrySlides[location.hash] ?? 0);
