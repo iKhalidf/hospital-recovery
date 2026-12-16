@@ -52,7 +52,7 @@ function select(group, choice) {
   [...$(group).children].forEach((button, i) => button.setAttribute('aria-pressed', i === choice));
 }
 const outcomes = [
-  ['08:30 · Out of date', 'All five rows opened, but P03’s change is missing.'],
+  ['08:30 · Out of date', 'All 1,000 rows opened, but P03’s change is missing.'],
   ['09:30 · Match', 'The schedule opened and matched the latest trusted hash.'],
   ['Wrong key', 'The file stayed locked. No schedule was available to check.'],
   ['Damaged backup', 'A single bit changed. The security check rejected this copy.']

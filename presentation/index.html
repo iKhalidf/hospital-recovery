@@ -18,7 +18,7 @@
 <section data-name="Cybersecurity Fundamentals">
 <div><small>Data security &amp; virtualization</small>
 <h1>Recovering<br><em>patient records</em><br>at a Saudi hospital</h1>
-<p>Five bookings. One changed appointment.<br>Can the clinic recover the right time?</p>
+<p>1,000 bookings. One changed appointment.<br>Can the clinic recover the right time?</p>
 <button class="primary next">Start the case <span>→</span></button></div>
 <figure><img src="assets/hero.png" alt="A hospital protected by a shield beside a database"></figure>
 </section>
@@ -55,9 +55,9 @@
 <div class="timeline"><div>Nightly copy<b>08:30</b></div><div>Patient reschedules<b>09:30</b></div><div>New backup<b>09:30</b></div></div>
 </section>
 <section data-name="Local experiment">
-<div><small>Local experiment · Python</small><h2>Five rows in<br><em>both files.</em></h2>
-<p>We used fictional patient codes on one computer. A folder stood in for Jeddah.</p>
-<p>We saved two encrypted files, then renamed the original to simulate an outage.</p></div>
+<div><small>Local experiment · Python</small><h2>1,000 rows in<br><em>both files.</em></h2>
+<p>10 clinics × 20 bookings a day × 5 days. Only P03 changed time (0.1% of bookings).</p>
+<p>We tested both encrypted copies on one computer. The table shows five sample rows.</p></div>
 <div><table><thead><tr><th>Patient</th><th>First</th><th>Latest</th></tr></thead><tbody>
 <tr><td>P01</td><td>08:00</td><td>08:00</td></tr><tr><td>P02</td><td>08:15</td><td>08:15</td></tr><tr class="focus"><td>P03</td><td>08:30</td><td>09:30</td></tr><tr><td>P04</td><td>08:45</td><td>08:45</td></tr><tr><td>P05</td><td>09:00</td><td>09:00</td></tr>
 </tbody></table></div>
@@ -66,7 +66,7 @@
 <div><small>Two checks</small><h2>Can we open it?<br><em>Is it current?</em></h2>
 <p><b>AES-256-GCM</b> locks the file with a secret key and checks for damage when it opens [6].</p>
 <p><b>SHA-256</b> gives the file a digital fingerprint, called a hash [7]. We compared all 64 characters with the latest trusted hash.</p></div>
-<div class="prints"><small>First eight characters</small><p>First copy</p><code>6d1ee559</code><p>Latest copy</p><code>c93e10ac</code></div>
+<div class="prints"><small>First eight characters</small><p>First copy</p><code>06cf395c</code><p>Latest copy</p><code>9e66e570</code></div>
 </section>
 <section data-name="Recovery challenge">
 <div><small>Recovery challenge · Simulation</small><h2>Which file would<br><em>you restore?</em></h2>

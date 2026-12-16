@@ -11,9 +11,11 @@
   <a href="https://github.com/iKhalidf/hospital-recovery/releases/latest">Downloads</a>
 </p>
 
-**Five appointments · Two encrypted backups · Four recovery attempts**
+**1,000 appointments · Two encrypted backups · Four recovery attempts**
 
-A patient moves an appointment from 08:30 to 09:30. The clinic recovers all five bookings after a server failure. How can staff tell whether the schedule includes the change?
+A patient moves an appointment from 08:30 to 09:30. The clinic recovers all 1,000 bookings after a server failure. How can staff tell whether the schedule includes the change?
+
+The fictional schedule covers 10 clinics with 20 appointments per day for five days. Only P03 changed time, so 999 of 1,000 rows stayed the same.
 
 Both backups opened with the correct key. Only the latest copy matched the trusted SHA-256 hash. AES-256-GCM rejected the wrong key and a copy with one changed bit.
 

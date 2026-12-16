@@ -23,7 +23,7 @@
 \heading{Introduction}
 A patient moves a hospital appointment from 08:30 to 09:30. Just before
 the clinic opens, its server fails. The receptionist gets the schedule
-back and sees all five bookings. Can the patient still come at 09:30?
+back and sees all 1,000 bookings. Can the patient still come at 09:30?
 
 Saudi patients can use Sehhaty to book and change appointments~\cite{moh}.
 Our example follows a fictional clinic in Riyadh. A single changed
@@ -105,9 +105,9 @@ whether the recovery team can retrieve both during an outage.
 {\LARGE\bfseries Testing two encrypted backups\par}
 
 \heading{What we used}
-We ran a Python test on one computer with five fictional patient codes.
-The file \texttt{appointments.csv} stored one code and one time per row.
-We used a local folder to represent the backup site.
+We tested 1,000 fictional appointments in Python on one computer.
+Each of 10 clinics had 20 bookings a day for five days. Each row held
+a patient code, clinic, date and time. A local folder stood in for Jeddah.
 
 \begin{center}
 \renewcommand{\arraystretch}{1.13}
@@ -123,7 +123,7 @@ P05 & 09:00 & 09:00\\
 \bottomrule
 \end{tabular*}
 
-{\small\textbf{Table 1.} Only patient P03 changed the appointment time.}
+{\small\textbf{Table 1.} Five of the 1,000 bookings. Only P03 changed time.}
 \end{center}
 
 \heading{How we checked each copy}
@@ -160,7 +160,7 @@ key. We recorded whether each attempt produced a readable schedule.
 {\LARGE\bfseries Results and conclusion\par}
 
 \heading{Which copy showed the right time?}
-Both saved versions opened with the correct key. Both had five rows.
+Both saved versions opened with the correct key. Both had 1,000 rows.
 Only the latest copy showed P03's new time of 09:30.
 
 \begin{center}
@@ -176,11 +176,11 @@ Damaged copy & No & --- & No file to compare\\
 \bottomrule
 \end{tabular*}
 
-{\small\textbf{Table 2.} Four recovery attempts with the same five fictional bookings.}
+{\small\textbf{Table 2.} Four recovery attempts with 1,000 fictional bookings.}
 \end{center}
 
-The first copy was intact but out of date. Its hash began with
-\texttt{6d1ee559}. The latest copy's hash began with \texttt{c93e10ac}.
+Only one time changed (0.1\% of bookings). The first hash began with
+\texttt{06cf395c}. The latest copy's hash began with \texttt{9e66e570}.
 We compared all 64 characters of each hash.
 
 \heading{Conclusion}
