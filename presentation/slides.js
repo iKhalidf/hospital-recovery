@@ -20,11 +20,14 @@ function show(index) {
   $('#topic').textContent = slides[current].dataset.name;
   $('#count').textContent = String(current + 1).padStart(2, '0') + ' / ' + slides.length;
   $('#prev').disabled = current === 0;
-  $('#forward').disabled = current === slides.length - 1;
+  const closing = current === slides.length - 1;
+  $('#forward').hidden = closing;
+  $('#again').hidden = !closing;
   window.scrollTo(0, 0);
 }
 $('#prev').onclick = () => show(current - 1);
-$('#forward').onclick = $('.next').onclick = () => show(current + 1);
+$('#forward').onclick = () => show(current + 1);
+document.querySelectorAll('.next').forEach(button => button.onclick = $('#forward').onclick);
 $('#full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
 if (!document.fullscreenEnabled) $('#full').style.display = 'none';
 document.addEventListener('keydown', event => {
@@ -126,4 +129,4 @@ for (const [label,url] of sources) {
   $('#sources').append(li);
 }
 route(0);
-show(0);
+show(location.hash === '#thank-you' ? slides.length - 1 : 0);
