@@ -1,0 +1,5 @@
+test,opened,rows,P03_time,sha256,matches_latest
+First copy,yes,5,08:30,6d1ee5592b43e7be918e17a2f0cd85662b24b2d0b3df155425c5ce0f9049a573,False
+Latest copy,yes,5,09:30,c93e10ac76f6461b92bb5940b2539ff8cd003caa934b8c8e43e0f652ce2b4b2d,True
+Wrong key,no,,,,
+Damaged copy,no,,,,

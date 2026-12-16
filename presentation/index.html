@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recovering patient records · CECY 382</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="map.js"></script>
+<script defer src="slides.js"></script>
+</head>
+<body>
+<header>
+  <b><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="13" fill="currentColor"/><path d="M5 21h8l4-10 6 18 4-8h8" stroke="white" stroke-width="3" stroke-linejoin="round" fill="none"/></svg> CECY 382</b>
+  <span id="topic">Cybersecurity Fundamentals</span>
+  <button id="full" aria-label="Toggle fullscreen" title="Fullscreen (F)"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+</header>
+<main>
+<section data-name="Cybersecurity Fundamentals">
+<div><small>Data security &amp; virtualization</small>
+<h1>Recovering<br><em>patient records</em><br>at a Saudi hospital</h1>
+<p>Five bookings. One changed appointment.<br>Can the clinic recover the right time?</p>
+<button class="primary next">Start the case <span>→</span></button></div>
+<figure><img src="assets/hero.png" alt="A hospital protected by a shield beside a database"></figure>
+</section>
+<section data-name="The case">
+<div><small>The case · Riyadh</small><h2>One hour makes<br>a <em>difference.</em></h2>
+<p>Patients can change appointments through Sehhaty [1]. At our fictional clinic, P03 changes a booking just before the server fails.</p>
+<p>Follow the backup to Jeddah, try the recovery and check the result.</p></div>
+<div class="ticket"><strong>Patient P03</strong><p>Clinic appointment</p><output id="time">08:30</output><button class="primary" id="change">Move one hour later →</button><p id="update" aria-live="polite">The first backup is ready.</p></div>
+</section>
+<section data-name="Virtualization">
+<div><small>Virtualization</small><h2>What runs the<br><em>booking system?</em></h2>
+<p>A virtual machine (VM) is a computer running in software. A program called a hypervisor manages VMs on a physical server [2].</p>
+<p>If that server fails, another VM can load a separate backup.</p></div>
+<figure><img src="assets/server.png" alt="A virtual machine floating above its physical server"></figure>
+</section>
+<section data-name="Data security">
+<div><small>Three security goals</small><h2>Who can see it?<br><em>Can we trust it?</em></h2>
+<dl><dt>Confidentiality</dt><dd>Reception needs the booking time. Medical notes stay private [4].</dd>
+<dt>Integrity</dt><dd>Check that the file matches the saved version.</dd>
+<dt>Availability</dt><dd>Keep bookings accessible after a failure.</dd></dl></div>
+<figure><img src="assets/lock.png" alt="Encrypted patient file"></figure>
+</section>
+<section data-name="Saudi infrastructure" class="geo">
+<div><small>Proposed cloud setup</small><h2>Two cities.<br><em>One schedule.</em></h2>
+<p>Oracle has cloud regions in Riyadh and Jeddah [3]. In this design, a separate site keeps a copy if the clinic server fails.</p>
+<div class="options" id="routes"><button data-route="0">Back up</button><button data-route="1">Recover</button></div>
+<p id="routeText" aria-live="polite"></p></div>
+<div><svg id="map" viewBox="0 0 650 530" role="img" aria-label="Saudi Arabia with an illustrative backup route from Riyadh to Jeddah"></svg></div>
+</section>
+<section data-name="Backup policy">
+<div><small>Backup timing</small><h2>What if we save<br><em>only at night?</em></h2>
+<p>Last night’s backup still shows 08:30. A second copy after the change captures 09:30.</p>
+<p>Keep both versions in case the new copy is damaged. Test recovery regularly [5].</p></div>
+<div class="timeline"><div>Nightly copy<b>08:30</b></div><div>Patient reschedules<b>09:30</b></div><div>New backup<b>09:30</b></div></div>
+</section>
+<section data-name="Local experiment">
+<div><small>Local experiment · Python</small><h2>Five rows in<br><em>both files.</em></h2>
+<p>We used fictional patient codes on one computer. A folder stood in for Jeddah.</p>
+<p>We saved two encrypted files, then renamed the original to simulate an outage.</p></div>
+<div><table><thead><tr><th>Patient</th><th>First</th><th>Latest</th></tr></thead><tbody>
+<tr><td>P01</td><td>08:00</td><td>08:00</td></tr><tr><td>P02</td><td>08:15</td><td>08:15</td></tr><tr class="focus"><td>P03</td><td>08:30</td><td>09:30</td></tr><tr><td>P04</td><td>08:45</td><td>08:45</td></tr><tr><td>P05</td><td>09:00</td><td>09:00</td></tr>
+</tbody></table></div>
+</section>
+<section data-name="Encryption and hashes">
+<div><small>Two checks</small><h2>Can we open it?<br><em>Is it current?</em></h2>
+<p><b>AES-256-GCM</b> locks the file with a secret key and checks for damage when it opens [6].</p>
+<p><b>SHA-256</b> gives the file a digital fingerprint, called a hash [7]. We compared all 64 characters with the latest trusted hash.</p></div>
+<div class="prints"><small>First eight characters</small><p>First copy</p><code>6d1ee559</code><p>Latest copy</p><code>c93e10ac</code></div>
+</section>
+<section data-name="Recovery challenge">
+<div><small>Recovery challenge · Simulation</small><h2>Which file would<br><em>you restore?</em></h2>
+<p>Choose a test to replay its result. The clinic needs the 09:30 booking.</p>
+<div class="options" id="tests"><button>First copy</button><button>Latest copy</button><button>Wrong key</button><button>Damaged copy</button></div></div>
+<div id="result" aria-live="polite"><img src="assets/lock.png" alt=""><strong>Ready to restore</strong><p>Pick any of the four tests.</p></div>
+</section>
+<section data-name="Results" class="wide"><div>
+<small>Results · Four attempts</small><h2>Only one copy <em>passed both checks.</em></h2>
+<table><thead><tr><th>Test</th><th>Opened?</th><th>P03 time</th><th>Latest hash matched?</th></tr></thead>
+<tbody><tr><td>First copy</td><td>Yes</td><td>08:30</td><td>No</td></tr><tr class="focus"><td>Latest copy</td><td>Yes</td><td>09:30</td><td>Yes ✓</td></tr><tr><td>Wrong key</td><td>No</td><td>—</td><td>No file to compare</td></tr><tr><td>Damaged copy</td><td>No</td><td>—</td><td>No file to compare</td></tr></tbody></table>
+<p>Changing one bit in the encrypted file was enough for the check to reject it.</p></div></section>
+<section data-name="Conclusion"><div><small>Conclusion</small><h2>An intact file can<br>still be <em>out of date.</em></h2>
+<p>Check the latest change before reopening bookings. If only an older copy opens, confirm later changes with patients.</p>
+<p>Our test recovered files locally. A hospital drill would also start the replacement VM and time the return to service.</p></div>
+<figure><img src="assets/hero.png" alt="Hospital and protected records"></figure></section>
+<section class="wide" data-name="References"><div><h2>References</h2><ol id="sources"></ol><button class="primary" id="again">Restart case ↻</button></div></section>
+</main>
+<footer><button id="prev" aria-label="Previous slide">←</button><nav aria-label="Slide navigation"></nav><b id="count"></b><button id="forward" aria-label="Next slide">→</button></footer>
+</body></html>

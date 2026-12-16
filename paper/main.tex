@@ -1,0 +1,212 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=24mm,bottom=19mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,tikz,booktabs}
+\usepackage[colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{15334A}
+\definecolor{teal}{HTML}{006B60}
+\hypersetup{urlcolor=teal,citecolor=teal,pdftitle={Recovering patient records at a Saudi hospital}}
+\renewcommand{\familydefault}{\sfdefault}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\pagestyle{empty}
+\newcommand{\heading}[1]{\par\medskip{\large\bfseries\color{teal}#1\par}}
+\newcommand{\mast}[1]{%
+  {\small\bfseries\color{teal}CECY 382 \quad Cybersecurity Fundamentals
+  \hfill #1 / 4\par}
+  {\color{teal}\hrule height 1pt}\vspace{5mm}}
+\begin{document}
+\color{ink}\raggedright
+\mast{1}
+{\fontsize{25}{29}\selectfont\bfseries Recovering patient records\\at a Saudi hospital\par}
+
+\heading{Introduction}
+A patient moves a hospital appointment from 08:30 to 09:30. Just before
+the clinic opens, its server fails. The receptionist gets the schedule
+back and sees all five bookings. Can the patient still come at 09:30?
+
+Saudi patients can use Sehhaty to book and change appointments~\cite{moh}.
+Our example follows a fictional clinic in Riyadh. A single changed
+booking shows why a hospital needs to check that a recovered file
+contains the latest updates.
+
+\textbf{Research question.} Can a file pass a security check and still
+show the wrong appointment time?
+
+\textbf{Outline.} We explain how a hospital could protect its records,
+test two copies of a schedule, then compare the results.
+
+\heading{How virtualization helps}
+A virtual machine (VM) is a computer that runs in software. A physical
+server can run several VMs. The software that manages them is called
+a \textbf{hypervisor}~\cite{vm}.
+
+In our example, one VM runs the clinic's booking system. If the
+physical server fails, the clinic can start a replacement VM on another
+server and load a saved schedule. A copy kept only on the failed drive
+would be out of reach.
+
+\heading{Three goals for patient records}
+\textbf{Confidentiality.} Only authorized staff should see the schedule.
+For example, a receptionist needs the booking time and patient code.
+
+\textbf{Integrity.} The recovered schedule should match the version
+staff saved. An accidental change to one digit could send a patient
+to the clinic an hour early.
+
+\textbf{Availability.} Staff should be able to open the schedule when
+the clinic starts seeing patients, even after a server failure.
+
+\newpage
+\mast{2}
+{\LARGE\bfseries A backup plan for the clinic\par}
+
+\heading{Two sites in Saudi Arabia}
+Oracle operates cloud regions in Riyadh and Jeddah~\cite{oci}. A cloud
+region is a location where a provider runs computing services.
+Our proposed design uses Riyadh for daily bookings and Jeddah for
+recovery. The two sites are an example for this study.
+
+\begin{center}
+\begin{tikzpicture}[site/.style={fill=teal!8,minimum width=6.4cm,
+  minimum height=1.75cm,align=center,font=\small,text=ink}]
+  \node[site] (a) at (0,0) {\textbf{Riyadh}\\Booking VM\\Current schedule};
+  \node[site] (b) at (9,0) {\textbf{Jeddah}\\Backup storage\\Earlier and latest copies};
+  \draw[->,thick,teal] (a) -- node[above,font=\footnotesize]{Encrypt} (b);
+  \node[site] (c) at (9,-2.8) {\textbf{Jeddah}\\Recovery VM\\Restored schedule};
+  \node[site] (d) at (0,-2.8) {\textbf{Clinic staff}\\Check the last change\\before using the schedule};
+  \draw[->,thick,teal] (b) -- node[right,font=\footnotesize]{Restore} (c);
+  \draw[->,thick,teal] (c) -- node[above,font=\footnotesize]{Review} (d);
+\end{tikzpicture}
+
+{\small\textbf{Fig. 1.} The backup travels to Jeddah before an outage. Staff use the lower path after a failure.}
+\end{center}
+
+\heading{Who can see the records?}
+Article 23 of Saudi Arabia's Personal Data Protection Law limits
+access to health records to staff who need the information for their
+work~\cite{law}. In this design, reception staff can check times.
+Medical notes stay out of the appointment file. Only the recovery
+team can restore backups.
+
+\heading{When should the clinic make a copy?}
+A nightly backup saves the schedule as it stood at closing time.
+A booking changed the next morning will be missing from that copy.
+For this small clinic, we propose saving a new version after each change
+and keeping the previous version in case the new copy is damaged.
+
+Saudi Arabia's National Cybersecurity Authority covers encryption
+and periodic recovery tests in its Essential Cybersecurity Controls~\cite{ecc}.
+The clinic should keep the key separate from the backup and test
+whether the recovery team can retrieve both during an outage.
+
+\newpage
+\mast{3}
+{\LARGE\bfseries Testing two encrypted backups\par}
+
+\heading{What we used}
+We ran a Python test on one computer with five fictional patient codes.
+The file \texttt{appointments.csv} stored one code and one time per row.
+We used a local folder to represent the backup site.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.13}
+\begin{tabular*}{0.88\linewidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+\textbf{Patient code} & \textbf{First copy} & \textbf{Latest copy}\\
+\midrule
+P01 & 08:00 & 08:00\\
+P02 & 08:15 & 08:15\\
+\textcolor{teal}{\textbf{P03}} & \textbf{08:30} & \textbf{09:30}\\
+P04 & 08:45 & 08:45\\
+P05 & 09:00 & 09:00\\
+\bottomrule
+\end{tabular*}
+
+{\small\textbf{Table 1.} Only patient P03 changed the appointment time.}
+\end{center}
+
+\heading{How we checked each copy}
+\textbf{Encryption.} We used AES-256-GCM to lock each backup with
+a secret key. This method checks for changes to the encrypted file
+when it opens~\cite{aes}. We used the same key and a fresh random
+value for each copy.
+
+\textbf{File comparison.} SHA-256 produces a digital fingerprint called
+a \textbf{hash}~\cite{hash}. We kept the latest schedule's hash in memory
+and compared it with the hash of each restored file. This let us
+check which version we recovered.
+
+\begin{center}
+\begin{tikzpicture}[box/.style={fill=teal!8,minimum width=4.5cm,
+ minimum height=1.4cm,align=center,font=\small,text=ink}]
+\node[box] (a) at (0,0) {\textbf{Save}\\Encrypt both versions};
+\node[box] (b) at (5.5,0) {\textbf{Simulate failure}\\Rename the original};
+\node[box] (c) at (11,0) {\textbf{Recover}\\Open and compare};
+\draw[->,thick,teal] (a)--(b);
+\draw[->,thick,teal] (b)--(c);
+\end{tikzpicture}
+
+{\small\textbf{Fig. 2.} We restored each copy to a new file while the original was unavailable.}
+\end{center}
+
+\heading{Two extra checks}
+We tried opening the latest copy with a different key. In a separate
+test, we changed one bit in the encrypted copy and used the correct
+key. We recorded whether each attempt produced a readable schedule.
+
+\newpage
+\mast{4}
+{\LARGE\bfseries Results and conclusion\par}
+
+\heading{Which copy showed the right time?}
+Both saved versions opened with the correct key. Both had five rows.
+Only the latest copy showed P03's new time of 09:30.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcl@{}}
+\toprule
+\textbf{Test} & \textbf{Opened?} & \textbf{P03 time} & \textbf{Latest hash matched?}\\
+\midrule
+First copy & Yes & 08:30 & No\\
+Latest copy & Yes & 09:30 & Yes\\
+Wrong key & No & --- & No file to compare\\
+Damaged copy & No & --- & No file to compare\\
+\bottomrule
+\end{tabular*}
+
+{\small\textbf{Table 2.} Four recovery attempts with the same five fictional bookings.}
+\end{center}
+
+The first copy was intact but out of date. Its hash began with
+\texttt{6d1ee559}. The latest copy's hash began with \texttt{c93e10ac}.
+We compared all 64 characters of each hash.
+
+\heading{Conclusion}
+The clinic could recover every row and still give a patient the wrong
+time. Before reopening bookings, staff should check the restored file
+against a trusted record of the latest update. If only an older copy
+opens, staff should confirm any later changes.
+
+This test covered file recovery on one computer. A full hospital test
+would also need to start the replacement VM, reconnect the booking
+system and measure how long staff wait for access.
+
+\begingroup
+\renewcommand{\refname}{\large\color{teal}References}
+\footnotesize
+\urlstyle{same}
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\setlength{\parsep}{0pt}
+\bibitem{moh} Ministry of Health, Saudi Arabia, ``Appointment booking service,'' Sehhaty. Accessed: Dec. 16, 2026. [Online]. Available: \url{https://www.moh.gov.sa/en/eservices/sehhaty/pages/appointment-booking-on-sehhaty.aspx}
+\bibitem{vm} K. Scarfone, M. Souppaya, and P. Hoffman, ``Guide to security for full virtualization technologies,'' Nat. Inst. Standards Technol., Gaithersburg, MD, USA, NIST SP 800-125, Jan. 2011, doi: \href{https://doi.org/10.6028/NIST.SP.800-125}{10.6028/NIST.SP.800-125}.
+\bibitem{oci} Oracle, ``Public cloud regions and data centers.'' Accessed: Dec. 16, 2026. [Online]. Available: \url{https://www.oracle.com/sa/cloud/public-cloud-regions/}
+\bibitem{law} Kingdom of Saudi Arabia, \emph{Personal Data Protection Law}, art. 23, amended 2023. Accessed: Dec. 16, 2026. [Online]. Available: \url{https://dgp.sdaia.gov.sa/wps/portal/pdp/knowledgecenter/details/PDPL/}
+\bibitem{ecc} National Cybersecurity Authority, Saudi Arabia, \emph{Essential Cybersecurity Controls}, ECC 2-2024, p. 24, controls 2.8.3.3 and 2.9.3.3, 2024. Accessed: Dec. 16, 2026. [Online]. Available: \url{https://nca.gov.sa/en/regulatory-documents/controls-list/ecc/}
+\bibitem{aes} M. Dworkin, \emph{Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC}, NIST SP 800-38D, Nov. 2007, doi: \href{https://doi.org/10.6028/NIST.SP.800-38D}{10.6028/NIST.SP.800-38D}.
+\bibitem{hash} \emph{Secure Hash Standard (SHS)}, NIST FIPS 180-4, Aug. 2015, doi: \href{https://doi.org/10.6028/NIST.FIPS.180-4}{10.6028/NIST.FIPS.180-4}.
+\end{thebibliography}
+\endgroup
+\end{document}
