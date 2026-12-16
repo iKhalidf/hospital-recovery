@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="paper/main.pdf">Paper</a> ·
-  <a href="https://ikhalidf.github.io/hospital-recovery/presentation/">Slides</a> ·
+  <a href="https://ikhalidf.github.io/hospital-recovery/presentation/?v=1.1.1">Slides</a> ·
   <a href="recovery.py">Experiment</a> ·
   <a href="data/">Data</a> ·
   <a href="results/recovery.csv">Results</a> ·
